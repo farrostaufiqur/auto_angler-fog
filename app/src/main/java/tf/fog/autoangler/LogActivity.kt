@@ -56,21 +56,27 @@ class LogActivity : AppCompatActivity() {
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         setContentView(root)
-        load()
+        fitSystemBars(root)
     }
 
     override fun onResume() { super.onResume(); load() }
 
     private fun load() {
-        tv.text = FileLog.readAll()
-        scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
+        Thread {
+            val text = FileLog.readTail()
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                tv.text = text
+                scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
+            }
+        }.start()
     }
 
     private fun share() {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, "AutoAngler log")
-            putExtra(Intent.EXTRA_TEXT, FileLog.readAll())
+            putExtra(Intent.EXTRA_TEXT, FileLog.readTail())
         }
         startActivity(Intent.createChooser(intent, "Share log"))
     }

@@ -1,5 +1,7 @@
 package tf.fog.autoangler.overlay
 
+import android.os.Build
+import android.util.DisplayMetrics
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -114,14 +116,27 @@ class HudView(
                     initialTouchX = ev.rawX; initialTouchY = ev.rawY
                 }
                 MotionEvent.ACTION_MOVE -> wlp?.let {
-                    it.x = initialX + (ev.rawX - initialTouchX).toInt()
-                    it.y = initialY + (ev.rawY - initialTouchY).toInt()
+                    // keep the drag handle reachable: never let the panel leave the screen
+                    val screen = screenSize()
+                    it.x = (initialX + (ev.rawX - initialTouchX).toInt()).coerceIn(0, (screen.first - width).coerceAtLeast(0))
+                    it.y = (initialY + (ev.rawY - initialTouchY).toInt()).coerceIn(0, (screen.second - height).coerceAtLeast(0))
                     (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager)
                         .updateViewLayout(this, it)
                 }
             }
             true
         }
+    }
+
+    private fun screenSize(): Pair<Int, Int> {
+        val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // maximumWindowMetrics: the overlay's own window is only as big as the panel
+            return wm.maximumWindowMetrics.bounds.let { it.width() to it.height() }
+        }
+        val dm = DisplayMetrics()
+        @Suppress("DEPRECATION") wm.defaultDisplay.getRealMetrics(dm)
+        return dm.widthPixels to dm.heightPixels
     }
 
     private fun setMinimized(minimized: Boolean) {
@@ -182,7 +197,11 @@ class HudView(
         Button(context).apply {
             text = label; textSize = 9f; setTextColor(Color.WHITE)
             setBackgroundColor(color); setOnClickListener { onClick() }
-            layoutParams = LayoutParams(dp(58), dp(30)).also { it.setMargins(2, 0, 2, 0) }
+            // grows with the system font size; the default Button padding would clip the label
+            setPadding(dp(4), 0, dp(4), 0); isSingleLine = true; minWidth = 0; minimumWidth = 0
+            minHeight = dp(34); minimumHeight = dp(34)
+            minWidth = dp(62)
+            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 1f).also { it.setMargins(2, 0, 2, 0) }
         }
 
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()

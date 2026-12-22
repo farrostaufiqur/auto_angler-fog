@@ -31,6 +31,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        fitSystemBars(findViewById(R.id.root_scroll))
 
         tvStatus = findViewById(R.id.tv_status)
         tvLicenseStatus = findViewById(R.id.tv_license_status)
@@ -54,6 +55,7 @@ class MainActivity : AppCompatActivity() {
         }
         rgMode.setOnCheckedChangeListener { _, checkedId ->
             val mode = if (checkedId == R.id.rb_mode_a11y) InjectorMode.ACCESSIBILITY else InjectorMode.ROOT
+            if (mode == Config.loadInjectorMode(this)) return@setOnCheckedChangeListener
             Config.saveInjectorMode(this, mode)
             toast("Mode: ${if (mode == InjectorMode.ACCESSIBILITY) "Non-Root (Accessibility)" else "Root"}")
         }
@@ -159,6 +161,10 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refreshLicenseUi()
+        // The "Root unavailable" dialog can switch the mode while this screen is in the background.
+        findViewById<RadioGroup>(R.id.rg_mode).check(
+            if (Config.loadInjectorMode(this) == InjectorMode.ACCESSIBILITY) R.id.rb_mode_a11y else R.id.rb_mode_root,
+        )
         val overlayOk = Settings.canDrawOverlays(this)
         tvStatus.text = buildString {
             appendLine("Overlay permission: ${if (overlayOk) "OK" else "NOT GRANTED"}")

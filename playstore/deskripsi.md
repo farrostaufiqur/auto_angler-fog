@@ -29,4 +29,4 @@ First release: Root and Non-Root modes, floating HUD, and activity log.
 - Declarations needed: Accessibility API, foreground service types, overlay. Privacy policy URL is required.
 - Data safety: only the registration code and a device ID are sent to fog.tf; no screen data leaves the device.
 - Likely rejection: automating a game is treated as a policy violation (Accessibility misuse, device and network abuse, cheating). Details in `PLAY_STORE.md`.
-- Screenshots: `screenshots/` (01, 02 landscape; 03, 04 portrait). The Root-only variant has its own in `../autoangler-root-only/screenshots/`.
+- Screenshots: `screenshots/` (01, 02 landscape; 03, 04 portrait).

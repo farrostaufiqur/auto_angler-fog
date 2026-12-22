@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Scrolls: on small phones the two columns are taller than a landscape screen. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:clipToPadding="false"
+    android:background="@color/screen_bg">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center"
-    android:padding="24dp"
-    android:background="@color/screen_bg">
+    android:padding="16dp">
 
     <!-- Left column: info -->
     <LinearLayout
@@ -85,7 +93,8 @@
 
         <EditText
             android:id="@+id/et_reg_code"
-            android:layout_width="200dp"
+            android:layout_width="match_parent"
+            android:maxWidth="320dp"
             android:layout_height="wrap_content"
             android:hint="Registration code (10 digits)"
             android:textColorHint="@color/text_hint"
@@ -96,19 +105,23 @@
 
         <Button
             android:id="@+id/btn_register"
-            android:layout_width="200dp"
+            android:layout_width="match_parent"
+            android:maxWidth="320dp"
             android:layout_height="wrap_content"
             android:text="Register"
             android:backgroundTint="@color/btn_register"
+            android:textColor="@android:color/white"
             android:layout_marginBottom="16dp" />
 
         <!-- Always visible, not gated by license state -->
         <Button
             android:id="@+id/btn_about"
-            android:layout_width="200dp"
+            android:layout_width="match_parent"
+            android:maxWidth="320dp"
             android:layout_height="wrap_content"
             android:text="About"
-            android:backgroundTint="@color/btn_about" />
+            android:backgroundTint="@color/btn_about"
+            android:textColor="@android:color/white" />
 
     </LinearLayout>
 
@@ -123,34 +136,42 @@
 
         <Button
             android:id="@+id/btn_grant_overlay"
-            android:layout_width="220dp"
+            android:layout_width="match_parent"
+            android:maxWidth="320dp"
             android:layout_height="wrap_content"
             android:text="1. Grant Overlay Permission"
             android:backgroundTint="@color/btn_grant"
+            android:textColor="@android:color/white"
             android:layout_marginBottom="12dp" />
 
         <Button
             android:id="@+id/btn_start_service"
-            android:layout_width="220dp"
+            android:layout_width="match_parent"
+            android:maxWidth="320dp"
             android:layout_height="wrap_content"
             android:text="2. Start Overlay Service"
             android:backgroundTint="@color/btn_start"
+            android:textColor="@android:color/white"
             android:layout_marginBottom="12dp" />
 
         <Button
             android:id="@+id/btn_stop_service"
-            android:layout_width="220dp"
+            android:layout_width="match_parent"
+            android:maxWidth="320dp"
             android:layout_height="wrap_content"
             android:text="Stop Service"
             android:backgroundTint="@color/btn_stop_service"
+            android:textColor="@android:color/white"
             android:layout_marginBottom="12dp" />
 
         <Button
             android:id="@+id/btn_view_log"
-            android:layout_width="220dp"
+            android:layout_width="match_parent"
+            android:maxWidth="320dp"
             android:layout_height="wrap_content"
             android:text="View Log"
             android:backgroundTint="@color/btn_log"
+            android:textColor="@android:color/white"
             android:layout_marginBottom="16dp" />
 
         <TextView
@@ -165,3 +186,5 @@
     </LinearLayout>
 
 </LinearLayout>
+
+</ScrollView>

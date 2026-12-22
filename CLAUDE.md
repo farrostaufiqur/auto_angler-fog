@@ -13,8 +13,8 @@ ulang tiap perubahan) ada di `/home/albayan/CLAUDE.md` bagian ANDROID/. Khusus a
 
 - **Dev / uji cepat:** `./build_and_copy.sh` → APK debug ke `apk/`.
 - **Rilis:** `./build_release.sh` → `autoangler_<yyyymmdd>.apk` + `autoangler_<yyyymmdd>.aab`
-  (skrip sudah menyalin keduanya & menyapu versi lama). Varian rooted set
-  `ARTIFACT_BASE=autoangler-rooted`.
+  (skrip sudah menyalin keduanya & menyapu versi lama). (Skrip memakai `rm`; di
+  mesin server pakai Gradle langsung lalu `backup.sh delete` untuk versi lama.)
 - Signing: `keystore.properties` + `autoangler-release.keystore` di root proyek
   (di-gitignore). Backup wajib.
 - Toolchain: `JAVA_HOME=~/Android/jdk-17`, `ANDROID_SDK_ROOT=~/Android/Sdk`
@@ -22,16 +22,12 @@ ulang tiap perubahan) ada di `/home/albayan/CLAUDE.md` bagian ANDROID/. Khusus a
 
 ## Varian
 
-Kedua varian **`applicationId` sama** (`tf.fog.autoangler`) + **keystore sama**, jadi APK
-satu bisa dipasang menimpa yang lain — pola "kalau satu gagal, coba yang root-only".
-Keduanya TIDAK bisa terpasang bersamaan; `versionCode` sama-sama 1 (reinstall).
+Hanya folder ini yang dipakai (sejak 2026-12-22). `autoangler-new` dan `autoangler-root-only` dihapus dari
+server dan Drive; kodenya masih ada di GitHub (`auto_angler_new-fog`, `auto_angler_root-fog`). `autoangler-new`
+berisi penyetelan sesi debug 9 September 2026 yang tidak pernah digabung ke sini.
 
-- **`autoangler/`** (ini) — dua mode. Mode dipilih **hanya di layar utama APK**
-  (RadioGroup Root / Non-Root), bukan di HUD. Pilih Root + START → cek root; kalau gagal
-  muncul dialog tawaran pindah ke Non-Root. Label "AutoAngler".
-- **`autoangler-root-only/`** — salinan **root-only**: tak ada AccessibilityService sama
-  sekali, tak ada pemilih mode. Cek root langsung saat buka app; kalau gagal, tombol START
-  di-grayout. Label "AutoAngler (Rooted)", artefak `autoangler-rooted_<yyyymmdd>.{apk,aab}`.
+Mode dipilih di layar utama (RadioGroup Root / Non-Root), bukan di HUD. Root + START -> cek root; bila gagal
+muncul tawaran pindah ke Non-Root. `applicationId` + keystore sama dengan varian lama, jadi APK bisa menimpa.
 
 ## Catatan
 
@@ -44,3 +40,7 @@ Keduanya TIDAK bisa terpasang bersamaan; `versionCode` sama-sama 1 (reinstall).
   `refresh()` di MainActivity hapus kode lokal hanya kalau server balas `valid:false`.
   Butuh permission `INTERNET`. API + admin kode/device: `WEBSITE/fog/autoangler/`
   (`fog.tf/api/autoangler`, login bersama fog.tf). Dev bagi kode via Telegram `@fog2x`.
+- **Android 14+ (2026-12-22):** layanan overlay memakai jenis `specialUse` (dataSync dibatasi 6 jam di Android 15) +
+  `mediaProjection` saat menangkap layar; izin tangkap langsung "seluruh layar". Bila sistem menghentikan tangkapan,
+  `CaptureManager.onStoppedBySystem` menghentikan bot. HUD dijepit di dalam layar, juga saat ukuran layar berubah.
+- **Lisensi:** hanya 404/410 dari server yang berarti kode tidak sah. 429 (dibatasi) dan galat lain TIDAK menghapus registrasi.

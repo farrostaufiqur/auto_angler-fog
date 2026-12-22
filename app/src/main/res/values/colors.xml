@@ -29,7 +29,7 @@
          kontras cukup di cerah maupun gelap).
          ============================================================ -->
     <color name="btn_grant">#FF1565C0</color>
-    <color name="btn_start">#FF00C853</color>
+    <color name="btn_start">#FF00813A</color>
     <color name="btn_stop_service">#FFD50000</color>
     <color name="btn_log">#FF6A1B9A</color>
     <color name="btn_register">#FF455A64</color>

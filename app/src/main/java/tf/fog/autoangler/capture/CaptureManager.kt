@@ -7,7 +7,6 @@ import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.ImageReader
 import android.media.projection.MediaProjection
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import tf.fog.autoangler.util.FileLog as Log
@@ -17,6 +16,9 @@ class CaptureManager {
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
 
+    /** Capture ended without the app asking for it (main thread). */
+    var onStoppedBySystem: (() -> Unit)? = null
+
     var screenW = 0; var screenH = 0; var screenDpi = 0
 
     fun init(proj: MediaProjection, w: Int, h: Int, dpi: Int) {
@@ -25,14 +27,15 @@ class CaptureManager {
         screenW = w; screenH = h; screenDpi = dpi
 
         // Android 14+ wajib register callback SEBELUM createVirtualDisplay
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            proj.registerCallback(object : MediaProjection.Callback() {
-                override fun onStop() {
-                    Log.d(TAG, "MediaProjection stopped by system")
-                    release()
-                }
-            }, Handler(Looper.getMainLooper()))
-        }
+        proj.registerCallback(object : MediaProjection.Callback() {
+            override fun onStop() {
+                // release() clears [projection] first, so this only passes when the system/user stopped it
+                if (projection !== proj) return
+                Log.d(TAG, "MediaProjection stopped by system")
+                release()
+                onStoppedBySystem?.invoke()
+            }
+        }, Handler(Looper.getMainLooper()))
 
         imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
         virtualDisplay = proj.createVirtualDisplay(
@@ -90,7 +93,9 @@ class CaptureManager {
     fun release() {
         virtualDisplay?.release(); virtualDisplay = null
         imageReader?.close(); imageReader = null
-        projection?.stop(); projection = null
+        val p = projection
+        projection = null
+        p?.stop()
     }
 
     val isReady get() = projection != null

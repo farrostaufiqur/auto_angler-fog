@@ -96,6 +96,9 @@ class AboutActivity : AppCompatActivity() {
         setContentView(scroll, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
+        scroll.setBackgroundColor(color(R.color.screen_bg_alt))
+        scroll.clipToPadding = false
+        fitSystemBars(scroll)
     }
 
     private fun color(@ColorRes id: Int) = ContextCompat.getColor(this, id)

@@ -79,7 +79,9 @@ object License {
             }
             when (conn.responseCode) {
                 in 200..299 -> Outcome.VALID
-                in 400..499 -> Outcome.INVALID   // 404 = unknown or deactivated code
+                // Only an explicit answer about the code counts. 403/408/429 come from the network
+                // or rate limiting and must never wipe a valid registration (see refresh()).
+                404, 410 -> Outcome.INVALID
                 else -> Outcome.NETWORK_ERROR
             }
         } catch (_: Exception) {

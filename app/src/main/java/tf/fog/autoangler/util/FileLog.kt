@@ -56,8 +56,14 @@ object FileLog {
     fun readAll(): String = synchronized(lock) {
         try {
             val txt = file?.takeIf { it.exists() }?.readText() ?: ""
-            if (txt.isEmpty()) "(log kosong)" else txt
+            if (txt.isEmpty()) "(log is empty)" else txt
         } catch (e: Exception) { "Failed to read log: $e" }
+    }
+
+    /** Last part of the log: a 3 MB text freezes the screen and is too big to share between apps. */
+    fun readTail(maxChars: Int = 200_000): String {
+        val all = readAll()
+        return if (all.length <= maxChars) all else "==== (older lines hidden) ====\n" + all.takeLast(maxChars)
     }
 
     fun clear() {

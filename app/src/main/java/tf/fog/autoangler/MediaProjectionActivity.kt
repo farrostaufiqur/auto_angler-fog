@@ -1,5 +1,7 @@
 package tf.fog.autoangler
 
+import android.media.projection.MediaProjectionConfig
+import android.os.Build
 import android.app.Activity
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
@@ -13,7 +15,10 @@ class MediaProjectionActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val mgr = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        startActivityForResult(mgr.createScreenCaptureIntent(), REQUEST_CODE)
+        startActivityForResult(
+            // Android 14+ offers "single app" capture; the bot needs full-screen coordinates
+            if (Build.VERSION.SDK_INT >= 34) mgr.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            else mgr.createScreenCaptureIntent(), REQUEST_CODE)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

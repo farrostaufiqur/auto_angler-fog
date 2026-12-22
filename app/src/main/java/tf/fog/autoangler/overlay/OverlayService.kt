@@ -99,11 +99,12 @@ class OverlayService : Service() {
         return try {
             val notif = buildNotification()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                // Android 15 kills dataSync services after 6 h per day; specialUse has no such limit.
+                val base = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
                 val type = if (includeMediaProjection)
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC or
-                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-                else
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                    base or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else base
                 startForeground(NOTIF_ID, notif, type)
             } else {
                 startForeground(NOTIF_ID, notif)
@@ -184,7 +185,7 @@ class OverlayService : Service() {
                 d.dismiss()
                 if (!FishingAccessibilityService.isEnabled) {
                     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    hudView?.showToast("Non-Root mode active. Enable the 'AutoAngler' service in Accessibility, then tap START again")
+                    hudView?.showToast("Turn on 'AutoAngler' here, then tap START again")
                 } else {
                     hudView?.showToast("Non-Root mode active — tap START again")
                 }
@@ -204,6 +205,11 @@ class OverlayService : Service() {
             val projection: MediaProjection = mpManager.getMediaProjection(resultCode, data)
 
             val (w, h, dpi) = getScreenDimensions()
+            capture.onStoppedBySystem = {
+                // e.g. the user ended screen sharing from the status bar
+                hudView?.showToast("Screen capture was stopped — tap START to continue")
+                stopGame("Capture stopped")
+            }
             capture.init(projection, w, h, dpi)
             val layout = AutoCalibrator.calibrate(w, h)
             Log.d(TAG, "Capture init ${w}x${h}, layout=$layout")
